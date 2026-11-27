@@ -1,6 +1,6 @@
 # Hisab (حِساب): design
 
-Status: design only, no code yet. Author: Hamasa El Shamy. License: MIT.
+Status: design only, no code yet. Author: hamasa lshmn. License: MIT.
 
 ## What it is
 
