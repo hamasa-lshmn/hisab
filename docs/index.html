@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hisab | حساب</title>
+<meta name="description" content="Small calculation problems, Arabic first. Runs in your browser, nothing is uploaded.">
+<style>
+:root{--bg:#f4efe4;--ink:#1e2a22;--mut:#5c6a60;--card:#fffdf7;--line:#d9d0bc;--acc:#1f5e45;--acc2:#e9f1ea;--warn:#8a4b12}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 18px;border-bottom:2px solid var(--ink)}
+h1{margin:0;font-size:2rem;letter-spacing:.01em}
+h1 small{font-size:1rem;color:var(--mut);font-weight:400;margin-inline-start:8px}
+button{font:inherit;cursor:pointer}
+#lang{border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:4px 16px}
+p.lead{color:var(--mut);margin:18px 0}
+label{display:block;font-weight:600;margin-bottom:6px}
+textarea{width:100%;min-height:96px;padding:12px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);font:inherit;resize:vertical}
+textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#go{margin-top:10px;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 26px;font-weight:600}
+.card{margin-top:22px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h2{margin:0 0 8px;font-size:1.05rem;color:var(--acc)}
+.big{font-size:1.8rem;font-weight:700;direction:ltr;unicode-bidi:plaintext}
+dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+dt{color:var(--mut)} dd{margin:0;direction:ltr;unicode-bidi:plaintext;text-align:start}
+.note{color:var(--warn);font-size:.92rem;margin-top:10px}
+ul.solvers{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+ul.solvers li{background:var(--acc2);border:1px solid var(--line);border-radius:999px;padding:2px 14px;font-size:.95rem}
+ul.solvers li.live{border-color:var(--acc);font-weight:600}
+footer{margin-top:36px;color:var(--mut);font-size:.9rem;border-top:1px solid var(--line);padding-top:14px}
+a{color:var(--acc)}
+@media (max-width:420px){h1{font-size:1.6rem}.big{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>حساب <small>Hisab</small></h1><button id="lang" type="button">English</button></header>
+<p class="lead" id="lead"></p>
+<label for="q" id="qlabel"></label>
+<textarea id="q" rows="3"></textarea>
+<button id="go" type="button"></button>
+<div id="out" aria-live="polite"></div>
+<div class="card"><h2 id="sh"></h2><ul class="solvers" id="sl"></ul></div>
+<footer id="foot"></footer>
+</div>
+<script type="module">
+import { route } from './js/router.js';
+const T = {
+  ar: { lang:'English', lead:'مسائل حساب صغيرة، بالعربي أولاً. بتشتغل في متصفحك ومفيش حاجة بتترفع على أي سيرفر.', q:'اكتب سؤالك', ph:'مثال: ٢٠٪ من ٣٥٠ ، أو قسم ٣٠٠ على ٤', go:'احسب',
+    solver:'الحاسبة', inputs:'اللي فهمته', answer:'النتيجة', none:'مقدرتش أفهم السؤال ده. جرّب صيغة تانية أو اختار حاسبة من القايمة.', ask:'السؤال ممكن يخص أكتر من حاجة. اختار واحدة:',
+    needform:'الحاسبة دي لسه محتاجة نموذج الإدخال بتاعها، وهييجي قريب. التعرف على السؤال بس شغال دلوقتي.', sh:'الحاسبات', live:'شغالة بالنص', note:'دي أداة حساب مش استشارة مهنية. الراوتر بيستخدم قواعد بسيطة وممكن يغلط، ولو مش متأكد بيرفض.',
+    foot:'كود مفتوح بترخيص MIT. حالة المشروع: قيد البناء.', percent:'نسبة مئوية', splitBill:'تقسيم الحساب', knapsack:'حقيبة الظهر', assignment:'التعيين', shortestPath:'أقصر طريق', roster:'جدول الورديات', simplex:'برمجة خطية',
+    percentOf:'من', each:'نصيب كل واحد', left:'سنتات متبقية', people:'عدد الأشخاص', total:'الإجمالي' },
+  en: { lang:'العربية', lead:'Small calculation problems, Arabic first. Runs in your browser, nothing is uploaded.', q:'Type your question', ph:'Example: 20% of 350, or split 300 between 4', go:'Solve',
+    solver:'Solver', inputs:'What it understood', answer:'Answer', none:'Could not understand that question. Try another wording or pick a solver from the list.', ask:'This could mean more than one thing. Pick one:',
+    needform:'This solver still needs its input form, coming soon. Only the question matching works for now.', sh:'Solvers', live:'answers from text', note:'A calculation tool, not professional advice. The router uses simple rules and can be wrong, and it refuses when unsure.',
+    foot:'Open source, MIT license. Project status: under construction.', percent:'Percent', splitBill:'Split a bill', knapsack:'Knapsack', assignment:'Assignment', shortestPath:'Shortest route', roster:'Shift roster', simplex:'Linear program',
+    percentOf:'of', each:'Each person pays', left:'Cents left over', people:'People', total:'Total' }
+};
+let lang = 'ar';
+const $ = id => document.getElementById(id);
+const live = ['percent','splitBill'];
+const money = c => (c/100).toFixed(2);
+function render(){
+  const t = T[lang];
+  document.documentElement.lang = lang; document.documentElement.dir = lang==='ar' ? 'rtl' : 'ltr';
+  $('lang').textContent = t.lang; $('lead').textContent = t.lead; $('qlabel').textContent = t.q; $('q').placeholder = t.ph; $('go').textContent = t.go;
+  $('sh').textContent = t.sh; $('foot').textContent = t.foot;
+  $('sl').innerHTML = ['percent','splitBill','knapsack','assignment','shortestPath','roster','simplex'].map(s => `<li class="${live.includes(s)?'live':''}">${t[s]}${live.includes(s)?' · '+t.live:''}</li>`).join('');
+  if (last) show(last);
+}
+let last = null;
+function show(text){
+  last = text; const t = T[lang], r = route(text), out = $('out');
+  const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  if (r.status === 'none') { out.innerHTML = `<div class="card"><p>${t.none}</p></div>`; return; }
+  if (r.status === 'ask') { out.innerHTML = `<div class="card"><p>${t.ask}</p><ul class="solvers">${r.candidates.map(c=>`<li>${t[c.solver]}</li>`).join('')}</ul></div>`; return; }
+  const c = r.candidates[0]; let body;
+  if (c.solver === 'percent' && c.inputs) body = `<dl><dt>${t.inputs}</dt><dd>${c.inputs.percent}% ${t.percentOf} ${c.inputs.of}</dd></dl><div class="big">${c.inputs.result}</div>`;
+  else if (c.solver === 'splitBill' && c.inputs) body = `<dl><dt>${t.total}</dt><dd>${c.inputs.total}</dd><dt>${t.people}</dt><dd>${c.inputs.people}</dd><dt>${t.left}</dt><dd>${c.inputs.leftover_cents}</dd></dl><div class="big">${t.each}: ${money(c.inputs.each_cents)}</div>`;
+  else body = `<p>${t.needform}</p>`;
+  out.innerHTML = `<div class="card"><h2>${t.solver}: ${t[c.solver]}</h2>${body}<p class="note">${t.note}</p></div>`;
+}
+$('go').addEventListener('click', () => show($('q').value));
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) show($('q').value); });
+$('lang').addEventListener('click', () => { lang = lang === 'ar' ? 'en' : 'ar'; render(); });
+render();
+</script>
+</body>
+</html>
